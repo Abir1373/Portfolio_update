@@ -1,0 +1,35 @@
+// Create the MongoClient after this
+
+import { betterAuth } from "better-auth";
+import { MongoClient } from "mongodb";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+
+import { setServers } from "node:dns";
+
+// Keep your other imports here
+
+setServers(["8.8.8.8"]);
+
+const mongoUri = process.env.MONGO_DB_URI;
+
+if (!mongoUri) throw new Error("MONGO_DB_URI is missing");
+
+const client = new MongoClient(mongoUri);
+
+const db = client.db(process.env.AUTH_DB_NAME);
+
+export const auth = betterAuth({
+  emailAndPassword: {
+    enabled: true,
+  },
+  database: mongodbAdapter(db, {
+    client,
+  }),
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+      },
+    },
+  },
+});
